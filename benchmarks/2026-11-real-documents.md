@@ -1,5 +1,7 @@
 # A round on real documents, November 2026
 
+> Since December 2026 the default model is Qwen4 35B-A3B and the minimum card is 32 GB: see [Qwen4 as the default model](2026-12-qwen4.md). This report is about Qwen3.8 and Mistral on the cards of November 2026.
+
 The [answer checks report](2026-11-answer-checks.md) measures the checks on fictional cases written for the
 purpose. This report puts the whole product to real documents: reading them, answering questions about them, and
 checking each answer against the passages it cites. It was run to see what a user would notice, and it changed
