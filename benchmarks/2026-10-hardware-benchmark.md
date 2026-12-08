@@ -1,5 +1,7 @@
 # Sūveryn Hardware Benchmark, October 2026
 
+> Since December 2026 the default model is Qwen4 35B-A3B and the minimum card is 32 GB: see [Qwen4 as the default model](2026-12-qwen4.md). The specs below are those of October 2026, for the models of that time.
+
 This report covers what to rent for development and what to put in a notary office. We measured the full pipeline (OCR, chunking, retrieval and a local LLM) on one RTX 4090, with two models. The test documents were synthetic Dutch deeds of 4 to 60 pages, plus three real documents: two Belgian notarial deeds (one born-digital, one scanned) and a 38-page scanned report.
 
 | | |
