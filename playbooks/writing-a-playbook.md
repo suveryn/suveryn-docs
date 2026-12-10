@@ -12,7 +12,7 @@ The official deed-intake playbook, [as shipped](https://github.com/suveryn/suver
 manifest: 3
 id: playbook/be-notary/deed-intake
 pack: pack/be-notary
-version: "1.7"
+version: "1.8"
 name: Deed intake
 case_types: [sale]
 
@@ -51,10 +51,10 @@ facts:
     kind: amount
     share_of: price
   - id: agreement_date
-    ask: the date the private agreement was signed
+    ask: "the date the private agreement was signed or drawn up: usually in its closing line, with the place (not a date of birth, of an earlier deed or of a certificate)"
     kind: date
   - id: deed_deadline
-    ask: the date by which the notarial deed must be signed
+    ask: "the date by which the notarial (authentic) deed must be signed or passed, or the term the agreement gives for it (within some months of the signing)"
     kind: date
     counts_from: agreement_date
   - id: conditions
@@ -233,7 +233,7 @@ Where a fact shows: in the thread, when the playbook asks about it; at the check
 
 **A date written as a term, an amount written as a share.** An agreement often writes "within four months of signing" or "ten per cent of the price". A date fact, or a list's date field, can name the date such a term counts from; an amount fact, or a list's amount field, can name the amount such a percentage is a share of. Both name a fact outside a list that isn't itself counted from, or a share of, another. sūveryn then works the value out by arithmetic and flags it for the person at the checkpoint, with how it was worked out. A term is days, weeks, calendar months or years, after or before, in Dutch, French or English, with the number in figures or words; a term in working days is counted only when the pack brings a calendar (below). A share is one percentage and nothing else. Anything else (no date to count from, no direction, two terms or two percentages in one value) stays as written for the person. An amount the document gives as approximate is flagged too. In the example above, `deposit` is a share of `price`, and `deed_deadline` counts from `agreement_date`.
 
-Writing a good `ask`: name the thing exactly as a careful clerk would ("the date by which the notarial deed must be signed"), say what form you want ("full names as written"), and keep one fact per line of the deed. If a value can't be checked by a person at a glance, split it into two facts.
+Writing a good `ask`: name the thing exactly as a careful clerk would ("the date by which the notarial deed must be signed"), say what form you want ("full names as written"), and keep one fact per line of the deed. Ask for it as documents write it: an agreement is often "drawn up" at a place on a date, at its end, rather than "signed", and an `ask` that names only "signed" can make a model miss it among the other dates; say where the fact usually is when that helps. If a value can't be checked by a person at a glance, split it into two facts.
 
 ### The deed-intake facts, as an example
 
