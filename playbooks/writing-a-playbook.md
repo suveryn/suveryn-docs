@@ -12,13 +12,14 @@ The official deed-intake playbook, [as shipped](https://github.com/suveryn/suver
 manifest: 3
 id: playbook/be-notary/deed-intake
 pack: pack/be-notary
-version: "1.8"
+version: "1.10"
 name: Deed intake
 case_types: [sale]
 
 facts:
   - id: sellers
-    ask: the selling party or parties, one entry per seller, as named in the agreement
+    ask: "the sellers, one entry per person or company, as named in the agreement: two people named together as one
+      party (spouses, partners) are two entries, each with their own register number"
     kind: list
     of:
       - id: name
@@ -27,9 +28,10 @@ facts:
         ask: the seller's address as written
       - id: register
         ask: the seller's national register number (a company's enterprise number), as written
-        format: person_or_company
+        format: [be.ssn, be.vat]
   - id: buyers
-    ask: the buying party or parties, one entry per buyer
+    ask: "the buyers, one entry per person or company: two people named together as one party (spouses, partners) are
+      two entries, each with their own register number"
     kind: list
     of:
       - id: name
@@ -38,11 +40,12 @@ facts:
         ask: the buyer's address as written
       - id: register
         ask: the buyer's national register number (a company's enterprise number), as written
-        format: person_or_company
+        format: [be.ssn, be.vat]
   - id: property
     ask: "the property sold: its address and description"
   - id: cadastral
     ask: "the cadastral identification of the property: municipality, division, section, number"
+    format: cadastral
   - id: price
     ask: the sale price
     kind: amount
@@ -164,7 +167,7 @@ A fact is one thing the playbook needs to know. Each has:
 | `kind` | no | `text` (default), `amount`, `date`, `number`, `choice` or `list`. Decides which checks apply to the value the model reads; `choice` says the value is one of a few options; `list` says the fact has several entries (below). |
 | `of` | list only | What one entry is: a list of fields (each with `id`, `ask` and a plain `kind`, never `choice`), or one plain kind (`text`, `amount`, `date`, `number`) when each entry is a single value. |
 | `options` | choice only | The option ids, two to twelve, each once, in lower-case letters, digits and underscores (`[cash, in_kind, mixed]`). Each has its words in the labels (`"contribution_kind.cash": "In cash"`). |
-| `format` | text only | A number with check digits (below). |
+| `format` | text only | A number with check digits, or a cadastral reference (below). |
 | `counts_from` | date only | The date fact a term counts from (below). |
 | `share_of` | amount only | The amount fact a percentage is a share of (below). |
 
@@ -197,7 +200,7 @@ The model gives one entry per founder the documents name, in the order the docum
 
 A list holds records of plain values, or plain values, never lists: a deed has several parties each with a few details and no deeper, and a file an office can still write by hand stays one level deep. At most 20 fields per entry and 50 entries per list.
 
-Put the field that says who an entry is first, usually the name. When a document added later is read again, its entries are matched to the run's by who they are, never by their place: by a number with check digits when the entry has one (`format`, below), else by that first field.
+Put the field that says who an entry is first, usually the name. When a document added later is read again, its entries are matched to the run's by who they are, never by their place: by a number with check digits when the entry has one (`format`, below; not a cadastral reference, whose digits don't tell two parcels apart), else by that first field.
 
 `number` is a figure without currency: a count, a share, a percentage. It is checked by meaning against the cited passage like an amount, short figures included ("3 aandelen"), which the chat's own figure check leaves alone as too ambiguous; in a playbook you asked for a count, so it is checked.
 
@@ -229,7 +232,7 @@ A fact is the unit everything else works on. Over a run it goes through states, 
 
 Where a fact shows: in the thread, when the playbook asks about it; at the checkpoint, beside its passage, with the check's warning; in the panel next to the thread, with its state; in the summary, as one line with its sources. When a document a fact was read from is later deleted, the run is marked out of date, but the fact and its passage stay.
 
-**A number with check digits.** A text fact or a list's text field that holds a Belgian national register number, an enterprise number or an IBAN can say so: `format: national_register`, `enterprise`, `person_or_company` (a party that is a person or a company) or `iban`. sūveryn then checks the number's own check digits by arithmetic; one that can't be right, a typo or a misread scan, is flagged for the person at the checkpoint. Nothing is blocked, and no model is involved. In the example above, a party's `register` is one.
+**A number with check digits, a cadastral reference.** A text fact or a list's text field that holds a standard number can name it in `format`, by its python-stdnum module name: `be.ssn` (a Belgian national register or BIS number), `be.vat` (an enterprise number), `iban`, `eu.vat`, `fr.siren`, or any other number the library knows. A value that may be one of several gives them as a list: `[be.ssn, be.vat]` for a party that is a person or a company. `format: cadastral` is a form of its own, never one of several: the section is one letter and each parcel number follows the parts of the parcel key (CaPaKey). sūveryn then checks the value by rule; one that can't be right, a typo or a misread scan, is flagged for the person at the checkpoint. Nothing is blocked, and no model is involved. A name the library doesn't know is refused when the playbook loads. In the example above, a party's `register` and the `cadastral` fact are such values.
 
 **A date written as a term, an amount written as a share.** An agreement often writes "within four months of signing" or "ten per cent of the price". A date fact, or a list's date field, can name the date such a term counts from; an amount fact, or a list's amount field, can name the amount such a percentage is a share of. Both name a fact outside a list that isn't itself counted from, or a share of, another. sūveryn then works the value out by arithmetic and flags it for the person at the checkpoint, with how it was worked out. A term is days, weeks, calendar months or years, after or before, in Dutch, French or English, with the number in figures or words; a term in working days is counted only when the pack brings a calendar (below). A share is one percentage and nothing else. Anything else (no date to count from, no direction, two terms or two percentages in one value) stays as written for the person. An amount the document gives as approximate is flagged too. In the example above, `deposit` is a share of `price`, and `deed_deadline` counts from `agreement_date`.
 
@@ -239,7 +242,7 @@ Writing a good `ask`: name the thing exactly as a careful clerk would ("the date
 
 | Fact | Kind | Why it is there |
 |---|---|---|
-| `sellers`, `buyers` | list | The parties, one entry each, as the agreement names them; the deed must match the agreement exactly |
+| `sellers`, `buyers` | list | The parties, one entry per person or company, as the agreement names them: two people named together as one party (spouses, partners) are two entries, each with their own register number; the deed must match the agreement exactly |
 | `property` | text | Address and description, for the deed's description of the good |
 | `cadastral` | text | Municipality, division, section, number; often missing from the agreement, hence usually asked |
 | `price` | amount | The check compares it with the cited passage |
