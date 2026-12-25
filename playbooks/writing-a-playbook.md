@@ -217,9 +217,13 @@ A `choice` is a fact whose value is one of a few options:
     options: [cash, in_kind, mixed]
 ```
 
-The model reads it when the documents say it (it can only answer with an option); otherwise an `ask` step asks, and the thread offers the options as buttons. An answer in words ("in natura") is mapped to the option by its id or its words in the run's language. A choice is a fact of its own, never a list's field, and a check doesn't compare it. Give it an option for no or none: a document that says something was decided against or not chosen gives that option, and only a document that says nothing leaves the choice empty.
+A choice that no step turns on is read like any fact: the model reads it when the documents say it (it can only answer with an option); otherwise an `ask` step asks, and the thread offers the options as buttons. An answer in words ("in natura") is mapped to the option by its id or its words in the run's language. A choice is a fact of its own, never a list's field, and a check doesn't compare it. Give it an option for no or none: a document that says something was decided against or not chosen gives that option, and only a document that says nothing leaves the choice empty.
 
-Any step may carry `when`, one condition on one choice: `when: contribution_kind != in_kind` or `when: contribution_kind == cash`. When the step is reached and the condition doesn't hold, or the choice isn't known by then, the step is skipped and the playbook says why in the thread, naming the step with its words from the words file (`steps.<step id>`): "Bank certificate: not needed, Contribution is In kind." A skipped `read` makes no facts, so nothing asks about them later; a skipped `check` has no result; a skipped `request` records no documents. The choice a `when` turns on must be read or asked by a step before it. A condition is at most 120 characters. No and/or, no conditions on other kinds of fact: the day a routine needs more, it needs a decision, not a longer line.
+A step may carry `when`, one condition on one choice: `when: contribution_kind != in_kind` or `when: contribution_kind == cash`. The checkpoint and a `produce` step may not: a person always confirms, and what was confirmed is always produced.
+
+**A person decides which steps run, never a document.** The choice a `when` turns on is asked of a person: an `ask` step before it names the choice, and no `read` step reads it. The loader refuses a playbook that reads such a choice. A document can be wrong, written by the other party, or misread; if its words decided which steps run, one line in it could remove a request for documents and the checks that go with it. So write the question for a person (`questions.<step id>`: "How do the founders contribute? In cash, in kind, or both?"), not as something the documents failed to say.
+
+When the step is reached and a person's choice says the condition doesn't hold, the step is skipped and the playbook says why in the thread, naming the step with its words from the words file (`steps.<step id>`): "Bank certificate: not needed, Contribution is In kind." Such a choice can't stay open: when a person answers "not known yet", or leaves it out, the playbook keeps what was given and asks again for the rest, and the run waits there (it can be paused). A skipped `read` makes no facts, so nothing asks about them later; a skipped `check` has no result; a skipped `request` records no documents. A condition is at most 120 characters. No and/or, no conditions on other kinds of fact: the day a routine needs more, it needs a decision, not a longer line.
 
 ### What a fact does
 
@@ -301,15 +305,15 @@ steps:
 
 A `read` step is one grounded model call whose answer must have the facts' shape; the model server enforces that shape, and an answer that still can't be read is asked for once more, then the run fails as "unreadable answer" and can be started again.
 
-### `ask`: ask people about what wasn't found
+### `ask`: ask people about what wasn't found, and what is theirs to say
 
-For every fact in `facts` that the documents didn't contain, the playbook puts one question in the thread. A person answers what they know; an empty answer means "not known yet". Answers become **proposed** facts from a person, still to be confirmed.
+For every fact in `facts` that the documents didn't contain, and for every fact no `read` step reads, the playbook puts one question in the thread. A person answers what they know; an empty answer means "not known yet". Answers become **proposed** facts from a person, still to be confirmed.
 
 | Key | What it is |
 |---|---|
-| `facts` | Which facts to ask about if missing: a list of ids, or `all`. Required. Only facts a `read` step before this one reads. |
+| `facts` | Which facts to ask about: a list of ids, or `all`. Required. A fact a `read` step before this one reads is asked about when the documents didn't contain it; a fact no `read` step reads is always asked, as the choice a `when` turns on must be. |
 
-The words come from `questions.<step id>` (a template with `{label}`) or `questions.<step id>.<fact id>` for one fact's own question. If nothing is missing, the step is skipped.
+The words come from `questions.<step id>`. When every fact the step asks is a person's to give, the thread shows that question as written, so write it as a sentence of its own, without `{label}` ("How do the founders contribute? In cash, in kind, or both?"); a question with `{label}` is a template for facts the documents lacked, and the thread then puts its own words ("Not read from the documents, yours to answer: …"). For facts the documents lacked, the thread says how many were found and which are missing. If there is nothing to ask, the step is skipped.
 
 ### `checkpoint`: a person confirms
 
@@ -350,7 +354,7 @@ A result **holds**, **fails** (both sides as computed, so the notary sees 1050 a
 
 ### `needs`
 
-Any step may name the steps that must be done first: `needs: [read, missing]`. Default: the step before it. The graph is checked when the file loads: every id once, every `needs` a real step, no circle, a checkpoint before any `produce`, an `ask` only about facts a `read` before it reads.
+Any step may name the steps that must be done first: `needs: [read, missing]`. Default: the step before it. The graph is checked when the file loads: every id once, every `needs` a real step, no circle, a checkpoint before any `produce`, an `ask` only about facts a `read` before it reads or that no `read` reads.
 
 ## The words file
 
