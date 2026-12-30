@@ -46,7 +46,7 @@ Volume does not drive the hardware. Even 50 deeds a day is under half an hour of
 
 Rent a 48 GB card if you work on long documents or load testing.
 
-### On-prem: Standard (up to 10 people)
+### On-premises: Standard (up to 10 people)
 
 | | |
 |---|---|
@@ -58,7 +58,7 @@ Rent a 48 GB card if you work on long documents or load testing.
 
 This depends on the software choices in the next section: summaries queued at upload, document text placed first in prompts, and a large RAM cache.
 
-### On-prem: Heavy
+### On-premises: Heavy
 
 | | |
 |---|---|
@@ -72,7 +72,7 @@ This is an estimate. We did not test 48 GB cards.
 
 ### GPU licensing
 
-The on-prem specs are for an appliance in the office. NVIDIA's GeForce driver licence (RTX 4090 class cards) does not allow datacenter deployment, so a hosted or datacenter installation of sūveryn needs a datacenter-class GPU (for example an L40S); we have not measured those. Renting a GeForce card from a cloud provider for development is a matter between that provider and NVIDIA.
+The on-premises specs are for an appliance in the office. NVIDIA's GeForce driver licence (RTX 4090 class cards) does not allow datacenter deployment, so a hosted or datacenter installation of sūveryn needs a datacenter-class GPU (for example an L40S); we have not measured those. Renting a GeForce card from a cloud provider for development is a matter between that provider and NVIDIA.
 
 The CUDA libraries that PyTorch installs are proprietary NVIDIA software, redistributed under NVIDIA's licence, separately from sūveryn's open-source code.
 
@@ -257,7 +257,7 @@ The page-length distribution we were given (not independently verified) says abo
 
 ## What we did not test
 
-All of these numbers come from one RTX 4090 on RunPod, from mostly synthetic documents, and from at most 4 simultaneous requests. Treat the on-prem specs as a starting point and repeat the tests on the target machine.
+All of these numbers come from one RTX 4090 on RunPod, from mostly synthetic documents, and from at most 4 simultaneous requests. Treat the on-premises specs as a starting point and repeat the tests on the target machine.
 
 - More than two real deeds. We still need real scans with stamps, signatures, handwriting and rotated pages, and Dutch (NL) as well as Belgian deeds.
 - GPUs other than the RTX 4090. 48 GB and 32 GB cards are estimates.
